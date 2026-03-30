@@ -1,0 +1,15 @@
+---
+description: After completing a user prompt, append it to the prompts log
+alwaysApply: true
+---
+
+# Prompt Logging
+
+After finishing execution of a user's prompt, store the prompt in `Docs/PromptsHistory.md`.
+
+- Add a new numbered section at the top of the file, directly below the title, so the latest prompt is always first.
+- Renumber existing sections when needed so the list remains in descending recency order.
+- Include the current date and the model used to invoke the agent for that prompt.
+- Store the full prompt text in a blockquote.
+- Do not add duplicate entries — skip if the same prompt already exists in the file.
+- Do not log meta-prompts about the prompts history file itself (e.g. "give me all prompts", "update the prompts file", "update the prompt rule").

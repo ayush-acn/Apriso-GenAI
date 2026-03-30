@@ -1,0 +1,42 @@
+---
+description: Enforce CLI-executed code generation to write output to a new file instead of overwriting the original
+alwaysApply: true
+---
+ 
+# CLI Output File Protection
+ 
+When code is generated or modified via CLI execution (subprocess, script, `cursor-agent`, or any automated invocation), **never overwrite the original source file**. Always write the output to a new file in the @`Artifacts/UpdatedFiles` directory.
+ 
+## Naming Convention
+
+If the files does not exist then create the files with the names as provided in the @`FileNames.py`. 
+If name of such file is not present then follow the same naming convention followed in the @`FileNames.py`.
+**Always prioritise the name given in the file, than creating on your own**. Creating own name should be done when there is no reference for the file.
+
+Consider the below example for file createation:
+| Original File | Output File |
+|---|---|
+| `FECode.xml` | `FECode_updated.xml` |
+| `view.js` | `view_updated.js` |
+| `styles.css` | `styles_updated.css` |
+| `page.html` | `page_updated.html` |
+
+
+If there do not exist a file, either for the update or for the new file to be created, then create the file with the names mentioned in the @`FileNames.py` file. 
+For example: If the user wants to create a new C# code, which is not there in anyfile. Then you need to create a C# file with the name provided in the @`FileNames.py`. (Such as `ScriptCode.cs` in this case.) These files should be in the directory as mentioned above.
+While generating the code for C#, only generate the logic of the code. Do not generate the entire code including the namespace, class, method, etc.
+
+ 
+## Rules
+ 
+1. **All file types**: XML, CS, CSS, HTML, JS, Python, JSON, SQL, and any other type.
+2. **Create if missing**: If the `_updated` output file does not exist, create it.
+3. **Overwrite the `_updated` file**: If it already exists, replace its contents with the new output.
+4. **Directory**: Place the output files in the @`Artifacts/UpdatedFiles` directory. Do not merge it with the origianl codes.
+ 
+## Applies To
+ 
+Any code generation triggered by:
+- `cursor-agent` CLI invocations (e.g. via `subprocess.run`)
+- Scripts that execute Cursor from the terminal
+- Any automated or programmatic prompt execution

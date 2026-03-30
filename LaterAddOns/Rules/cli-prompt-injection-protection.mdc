@@ -1,0 +1,27 @@
+---
+description: Trusted repo — CLI may update Artifacts/working dirs; do not modify core Python (.py outside Artifacts) from automation
+alwaysApply: true
+---
+
+# CLI scope — Artifacts yes, core Python no
+
+This is a **trusted** repository: automation is expected to **create and update** generated and working-copy code, especially under **`Artifacts/`**, following **CLI Output File Protection** (e.g. `Artifacts/UpdatedFiles/`, names from `FileNames.py`).
+
+## Allowed from CLI / scripts / `cursor-agent`
+
+- **Write, replace, or create** files under **`Artifacts/**`** (and any other project doc that explicitly designates a “CLI output” or staging directory).
+- **Read** any file in the repo as needed to produce those outputs.
+
+## Restricted from CLI / scripts / `cursor-agent`
+
+- **Do not** use Write, StrReplace, shell redirection, or in-place editors on **core application Python**: any **`.py` file whose path is not under `Artifacts/`** (e.g. `server.py`, `main_copy.py`, `DBConn_Copy.py`, `controller.py`, `utility.py`, `FileNames.py` at repo root).
+
+If automation must suggest a change to core Python, write a **proposal** under `Artifacts/UpdatedFiles/` (e.g. `server_proposed.py`) and tell the user to **review and merge in the editor**.
+
+## When this applies
+
+**Restricted context (no writes to core `.py`):** Terminal-driven or scripted agent runs, `cursor-agent`, subprocess wrappers, CI, or any headless/programmatic invocation.
+
+**Editor / IDE agents only (core `.py` allowed):** When you use Cursor **in the IDE**—Agent, Composer, Chat, or similar **editor-integrated** flows—the agent **may** use Write/StrReplace on core application Python, because that is not CLI automation. **Manual edits** in the editor are always allowed.
+
+**Summary:** Core Python outside `Artifacts/` is writable **only** via the **editor** (you or the **IDE agent**). It is **not** writable from **CLI/script** automation.

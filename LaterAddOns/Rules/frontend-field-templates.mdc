@@ -1,0 +1,181 @@
+---
+description: Templates for adding input fields and making frontend changes in XML/HTML forms
+alwaysApply: true
+---
+
+# Frontend Change Templates
+
+## Core Principles
+
+- **Never modify CSS.** Always reuse the existing classes: `form-container`, `form-row`, `field-group`, `button-group`.
+- **Never add new CSS rules.** If styling is needed, use an already-defined class.
+- Every new field must be wired in 4 places: **HTML**, **init block**, **event listener**, **reset function**, and **output mapping** in `createContainer()`.
+- Multiple fields per row are placed in the same `<div class="form-row">` (2-column grid). Add a new `form-row` for each pair.
+
+---
+
+## HTML Field Templates
+
+### Dropdown (Datalist — dynamic options from `$Context.inputs`)
+
+```html
+<div class="field-group">
+  <label>FieldLabel:</label>
+  <input type="text" id="fieldInput" list="fieldList">
+  <datalist id="fieldList"></datalist>
+</div>
+```
+
+### Text Input
+
+```html
+<div class="field-group">
+  <label>FieldLabel:</label>
+  <input type="text" id="fieldInput">
+</div>
+```
+
+### Integer / Number Input
+
+```html
+<div class="field-group">
+  <label>FieldLabel:</label>
+  <input type="number" id="fieldInput">
+</div>
+```
+
+### Radio Buttons (dynamic options from `$Context.inputs`)
+
+```html
+<div class="field-group">
+  <label>FieldLabel:</label>
+  <div id="fieldRadioGroup"></div>
+</div>
+```
+
+### Checkboxes (dynamic options from `$Context.inputs`)
+
+```html
+<div class="field-group">
+  <label>FieldLabel:</label>
+  <div id="fieldCheckGroup"></div>
+</div>
+```
+
+### Display-Only (read-only value, e.g. from Ajax)
+
+```html
+<div class="field-group">
+  <label>FieldLabel:</label>
+  <div id="fieldDisplay"></div>
+</div>
+```
+
+---
+
+## JavaScript Templates
+
+### Init block — inside `$(function () { ... })`
+
+**Datalist:**
+```js
+($Context.inputs.FieldName || []).forEach(v => {
+  var val = v.Value || v.Name || v;
+  $("#fieldList").append("<option value='" + val + "'>");
+});
+```
+
+**Radio Buttons:**
+```js
+($Context.inputs.FieldName || []).forEach(v => {
+  var val = v.Value || v.Name || v;
+  $("#fieldRadioGroup").append(
+    "<label><input type='radio' name='fieldRadio' value='" + val + "'> " + val + "</label>&nbsp;"
+  );
+});
+```
+
+**Checkboxes:**
+```js
+($Context.inputs.FieldName || []).forEach(v => {
+  var val = v.Value || v.Name || v;
+  $("#fieldCheckGroup").append(
+    "<label><input type='checkbox' class='fieldCheck' value='" + val + "'> " + val + "</label>&nbsp;"
+  );
+});
+```
+
+---
+
+### Event Listeners — `sessionStorage` sync
+
+**Text / Datalist / Number:**
+```js
+$(document).on("input change", '[id$="fieldInput"]', function () {
+  sessionStorage.setItem("fieldKey", $(this).val());
+});
+```
+
+**Radio:**
+```js
+$(document).on("change", '[name="fieldRadio"]', function () {
+  sessionStorage.setItem("fieldKey", $(this).val());
+});
+```
+
+**Checkbox (stores JSON array):**
+```js
+$(document).on("change", '.fieldCheck', function () {
+  var selected = [];
+  $('.fieldCheck:checked').each(function () { selected.push($(this).val()); });
+  sessionStorage.setItem("fieldKey", JSON.stringify(selected));
+});
+```
+
+---
+
+### Reset — inside `resetContainer()`
+
+```js
+$('[id$="fieldInput"]').val("");          // text / datalist / number
+$('[name="fieldRadio"]').prop("checked", false);  // radio
+$('.fieldCheck').prop("checked", false);          // checkbox
+$('[id$="fieldDisplay"]').text("");               // display-only
+```
+
+---
+
+### Output Mapping — inside `createContainer()`
+
+```js
+$Context.outputs.PFieldName = sessionStorage.getItem("fieldKey") || "";
+```
+
+For checkboxes (JSON array):
+```js
+$Context.outputs.PFieldName = sessionStorage.getItem("fieldKey") || "[]";
+```
+
+---
+
+## Adding Multiple Fields
+
+Group fields two per `form-row`. Add as many rows as needed:
+
+```html
+<div class="form-row">
+  <!-- Field 1 -->
+  <div class="field-group"> ... </div>
+  <!-- Field 2 -->
+  <div class="field-group"> ... </div>
+</div>
+
+<div class="form-row">
+  <!-- Field 3 -->
+  <div class="field-group"> ... </div>
+  <!-- Field 4 -->
+  <div class="field-group"> ... </div>
+</div>
+```
+
+---
