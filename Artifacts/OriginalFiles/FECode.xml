@@ -1,0 +1,227 @@
+<?xml version="1.0" encoding="utf-8"?><ArrayOfPropertyBagItem xmlns:xsd="http://www.w3.org/2001/XMLSchema" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"><PropertyBagItem Key="HtmlScreen"><Value xsi:type="xsd:string">&lt;?xml version="1.0" encoding="utf-8"?&gt;&lt;HtmlScreen xmlns:xsd="http://www.w3.org/2001/XMLSchema" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"&gt;&lt;HtmlCode&gt;&amp;lt;div class="form-container"&amp;gt;
+&amp;lt;div class="form-row"&amp;gt;
+&amp;lt;div class="field-group"&amp;gt;
+&amp;lt;label&amp;gt;Product:&amp;lt;/label&amp;gt;
+&amp;lt;input type="text" id="productInput" list="productList" onchange="onProductChange(this)"&amp;gt;
+&amp;lt;datalist id="productList"&amp;gt;&amp;lt;/datalist&amp;gt;
+&amp;lt;/div&amp;gt;
+ 
+    &amp;lt;div class="field-group"&amp;gt;
+&amp;lt;label&amp;gt;Product Description:&amp;lt;/label&amp;gt;
+&amp;lt;div id="proddesc"&amp;gt;&amp;lt;/div&amp;gt;
+&amp;lt;/div&amp;gt;
+&amp;lt;/div&amp;gt;
+ 
+  
+&amp;lt;div class="form-row"&amp;gt;
+&amp;lt;div class="field-group"&amp;gt;
+&amp;lt;label&amp;gt;Quantity:&amp;lt;/label&amp;gt;
+&amp;lt;input type="number" id="quantity"&amp;gt;
+&amp;lt;/div&amp;gt;
+ 
+    &amp;lt;div class="field-group"&amp;gt;
+&amp;lt;label&amp;gt;UOM:&amp;lt;/label&amp;gt;
+&amp;lt;input type="text" id="uomInput" list="uomList"&amp;gt;
+&amp;lt;datalist id="uomList"&amp;gt;&amp;lt;/datalist&amp;gt;
+&amp;lt;/div&amp;gt;
+&amp;lt;/div&amp;gt;
+ 
+  
+ 
+ 
+  
+
+ 
+  
+&amp;lt;div class="button-group"&amp;gt;
+&amp;lt;button type="button" onclick="createContainer()"&amp;gt;Save&amp;lt;/button&amp;gt;
+&amp;lt;button type="button" onclick="resetContainer()"&amp;gt;Reset&amp;lt;/button&amp;gt;
+&amp;lt;/div&amp;gt;
+ 
+&amp;lt;/div&amp;gt;
+ 
+&amp;lt;script&amp;gt;
+ 
+ 
+  $(function () {
+    ($Context.inputs.Product || []).forEach(v =&amp;gt; {
+      $("#productList").append("&amp;lt;option value='" + v + "'&amp;gt;");
+    });
+ 
+    var uomData = $Context.inputs.UOM || $Context.inputs.Uom || [];
+    uomData.forEach(item =&amp;gt; {
+      var val = item.Value || item.Name || item;
+      $("#uomList").append("&amp;lt;option value='" + val + "'&amp;gt;");
+    });
+ 
+    
+    var qDataDesc = $Context.inputs.QualityDesc || [];
+    var qDataValue = $Context.inputs.InventoryStatus || [];
+ 
+});
+ 
+  
+$(document).on("input change", '[id$="productInput"]', function () {
+    sessionStorage.setItem("product", $(this).val());
+  });
+ 
+  $(document).on("input change", '[id$="quantity"]', function () {
+    sessionStorage.setItem("quantity", $(this).val());
+  });
+ 
+  $(document).on("input change", '[id$="uomInput"]', function () {
+    sessionStorage.setItem("uom", $(this).val());
+  });
+ 
+  $(document).on("input change", '[id$="statusInput"]', function () {
+    sessionStorage.setItem("InvStatus", $(this).val());
+  });
+ 
+  function onProductChange(input) {
+    var val = $(input).val();
+ 
+    sessionStorage.setItem("product", val);
+    $("#proddesc").text("Loading...");
+ 
+    $Context.callOperation("CM-10.AJax_SO", { ProductNo: val }, function (res) {
+      var desc = res.ProductDesc;
+      $("#proddesc").text(desc);
+      sessionStorage.setItem("description", desc);
+    });
+  }
+ 
+  function onStatusChange(input) {
+    sessionStorage.setItem("InvStatus", $(input).val());
+  }
+ 
+  function resetContainer() {
+    sessionStorage.clear();
+	$('[id$="productInput"]').val("");
+    $('[id$="quantity"]').val("");
+    $('[id$="uomInput"]').val("");
+    $('[id$="proddesc"]').text("");
+  }
+ 
+  function createContainerInput() {
+    return {
+      InvStatus: sessionStorage.getItem("InvStatus") || ""
+    };
+  }
+ 
+  function createContainer() {
+    var product = sessionStorage.getItem("product") || "";
+    var quantity = sessionStorage.getItem("quantity") || "";
+    var uom = sessionStorage.getItem("uom") || "";
+    var description = sessionStorage.getItem("description") || "";
+    var createInput = createContainerInput();
+    var InvStatus = createInput.InvStatus || "";
+
+	$Context.outputs.Action = 'SAVE';
+    $Context.outputs.PProductNo = product;
+	$Context.outputs.PProdDesc = description;
+	$Context.outputs.PQuantity = quantity;
+	$Context.outputs.PUOM = uom;
+      sessionStorage.clear();
+      $Context.submit();
+
+
+
+  }
+&amp;lt;/script&amp;gt;
+ 
+&amp;lt;div data-flx-subop="Call_PortalGenerateForm"&amp;gt;&amp;lt;/div&amp;gt;
+&amp;lt;div data-flx-bc="Grid"&amp;gt;&amp;lt;/div&amp;gt;&lt;/HtmlCode&gt;&lt;HideOkButton&gt;false&lt;/HideOkButton&gt;&lt;HideWiButton&gt;false&lt;/HideWiButton&gt;&lt;JavaScriptCode /&gt;&lt;StylesCode&gt;body {
+    font-family: Arial, sans-serif;
+    background-color: #d9d9d9;
+    padding: 40px;
+}
+
+.form-container {
+    max-width: 900px;
+}
+
+.form-row {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    column-gap: 120px;
+    row-gap: 35px;
+    margin-bottom: 35px;
+}
+
+.field-group {
+    display: flex;
+    flex-direction: column;
+}
+
+label {
+    font-weight: bold;
+    font-size: 20px;
+    margin-bottom: 10px;
+}
+
+input {
+    height: 50px;
+    padding: 10px 15px;
+    font-size: 18px;
+    border-radius: 8px;
+    border: 1px solid #999;
+    width: 100%;
+    box-sizing: border-box;
+}
+
+#proddesc {
+    height: 50px;
+    padding: 10px 15px;
+    font-size: 18px;
+    border-radius: 8px;
+    border: 1px solid #999;
+    background: white;
+    width: 100%;
+    box-sizing: border-box;
+}
+
+.button-group {
+    margin-top: 30px;
+    text-align: center;
+}
+
+.button-group button {
+    min-width: 180px;
+    height: 50px;
+    font-size: 18px;
+    font-weight: bold;
+    border-radius: 8px;
+    border: none;
+    cursor: pointer;
+    background-color: #001f3f;
+    color: white;
+    transition: all 0.3s ease;
+    display: inline-block;
+}
+
+.button-group button:first-child {
+    margin-right: 25px;
+}
+
+.button-group button:hover {
+    background-color: #003366;
+    transform: translateY(-2px);
+}
+
+select {
+    height: 50px;
+    padding: 10px 15px;
+    font-size: 18px;
+    border-radius: 8px;
+    border: 1px solid #999;
+    width: 100%;
+    box-sizing: border-box;
+    background-color: white;
+    appearance: none;
+    -webkit-appearance: none;
+    -moz-appearance: none;
+}
+
+.DynamicGrid .vpHead .HeadT {
+    font-weight: bold;
+}&lt;/StylesCode&gt;&lt;HtmlScreenInputs&gt;&lt;ScreenInputProperties&gt;&lt;Name&gt;Product&lt;/Name&gt;&lt;ElementState&gt;None&lt;/ElementState&gt;&lt;DefaultValueEditedInUi&gt;true&lt;/DefaultValueEditedInUi&gt;&lt;TestValueEditedInUi&gt;true&lt;/TestValueEditedInUi&gt;&lt;TestValue xsi:type="ArrayOfString" /&gt;&lt;DefaultValue xsi:type="ArrayOfString" /&gt;&lt;Plurality&gt;List&lt;/Plurality&gt;&lt;Type&gt;Char&lt;/Type&gt;&lt;/ScreenInputProperties&gt;&lt;ScreenInputProperties&gt;&lt;Name&gt;UOM&lt;/Name&gt;&lt;ElementState&gt;None&lt;/ElementState&gt;&lt;DefaultValueEditedInUi&gt;true&lt;/DefaultValueEditedInUi&gt;&lt;TestValueEditedInUi&gt;true&lt;/TestValueEditedInUi&gt;&lt;TestValue xsi:type="ArrayOfString" /&gt;&lt;DefaultValue xsi:type="ArrayOfString" /&gt;&lt;Plurality&gt;List&lt;/Plurality&gt;&lt;Type&gt;Char&lt;/Type&gt;&lt;/ScreenInputProperties&gt;&lt;ScreenInputProperties&gt;&lt;Name&gt;QualityDesc&lt;/Name&gt;&lt;ElementState&gt;None&lt;/ElementState&gt;&lt;DefaultValueEditedInUi&gt;true&lt;/DefaultValueEditedInUi&gt;&lt;TestValueEditedInUi&gt;true&lt;/TestValueEditedInUi&gt;&lt;TestValue xsi:type="ArrayOfString" /&gt;&lt;DefaultValue xsi:type="ArrayOfString" /&gt;&lt;Plurality&gt;List&lt;/Plurality&gt;&lt;Type&gt;Char&lt;/Type&gt;&lt;/ScreenInputProperties&gt;&lt;ScreenInputProperties&gt;&lt;Name&gt;InventoryStatus&lt;/Name&gt;&lt;ElementState&gt;None&lt;/ElementState&gt;&lt;DefaultValueEditedInUi&gt;true&lt;/DefaultValueEditedInUi&gt;&lt;TestValueEditedInUi&gt;true&lt;/TestValueEditedInUi&gt;&lt;TestValue xsi:type="ArrayOfString" /&gt;&lt;DefaultValue xsi:type="ArrayOfString" /&gt;&lt;Plurality&gt;List&lt;/Plurality&gt;&lt;Type&gt;Char&lt;/Type&gt;&lt;/ScreenInputProperties&gt;&lt;/HtmlScreenInputs&gt;&lt;HtmlScreenOutputs&gt;&lt;ScreenOutputProperties&gt;&lt;Name&gt;PProductNo&lt;/Name&gt;&lt;ElementState&gt;None&lt;/ElementState&gt;&lt;AutoSubmitEdited&gt;true&lt;/AutoSubmitEdited&gt;&lt;AutoSubmit&gt;false&lt;/AutoSubmit&gt;&lt;Plurality&gt;Scalar&lt;/Plurality&gt;&lt;Type&gt;Char&lt;/Type&gt;&lt;/ScreenOutputProperties&gt;&lt;ScreenOutputProperties&gt;&lt;Name&gt;Action&lt;/Name&gt;&lt;ElementState&gt;None&lt;/ElementState&gt;&lt;AutoSubmitEdited&gt;true&lt;/AutoSubmitEdited&gt;&lt;AutoSubmit&gt;false&lt;/AutoSubmit&gt;&lt;Plurality&gt;Scalar&lt;/Plurality&gt;&lt;Type&gt;Char&lt;/Type&gt;&lt;/ScreenOutputProperties&gt;&lt;ScreenOutputProperties&gt;&lt;Name&gt;PProdDesc&lt;/Name&gt;&lt;ElementState&gt;None&lt;/ElementState&gt;&lt;AutoSubmitEdited&gt;true&lt;/AutoSubmitEdited&gt;&lt;AutoSubmit&gt;false&lt;/AutoSubmit&gt;&lt;Plurality&gt;Scalar&lt;/Plurality&gt;&lt;Type&gt;Char&lt;/Type&gt;&lt;/ScreenOutputProperties&gt;&lt;ScreenOutputProperties&gt;&lt;Name&gt;PQuantity&lt;/Name&gt;&lt;ElementState&gt;None&lt;/ElementState&gt;&lt;AutoSubmitEdited&gt;true&lt;/AutoSubmitEdited&gt;&lt;AutoSubmit&gt;false&lt;/AutoSubmit&gt;&lt;Plurality&gt;Scalar&lt;/Plurality&gt;&lt;Type&gt;Integer&lt;/Type&gt;&lt;/ScreenOutputProperties&gt;&lt;ScreenOutputProperties&gt;&lt;Name&gt;PInventoryStatus&lt;/Name&gt;&lt;ElementState&gt;None&lt;/ElementState&gt;&lt;AutoSubmitEdited&gt;true&lt;/AutoSubmitEdited&gt;&lt;AutoSubmit&gt;false&lt;/AutoSubmit&gt;&lt;Plurality&gt;Scalar&lt;/Plurality&gt;&lt;Type&gt;Integer&lt;/Type&gt;&lt;/ScreenOutputProperties&gt;&lt;ScreenOutputProperties&gt;&lt;Name&gt;PUOM&lt;/Name&gt;&lt;ElementState&gt;None&lt;/ElementState&gt;&lt;AutoSubmitEdited&gt;true&lt;/AutoSubmitEdited&gt;&lt;AutoSubmit&gt;false&lt;/AutoSubmit&gt;&lt;Plurality&gt;Scalar&lt;/Plurality&gt;&lt;Type&gt;Char&lt;/Type&gt;&lt;/ScreenOutputProperties&gt;&lt;/HtmlScreenOutputs&gt;&lt;AutoParsing&gt;true&lt;/AutoParsing&gt;&lt;Theme&gt;Default&lt;/Theme&gt;&lt;IncludeAssets&gt;true&lt;/IncludeAssets&gt;&lt;/HtmlScreen&gt;</Value></PropertyBagItem><PropertyBagItem Key="ScriptFUID" /><PropertyBagItem Key="PreviewCode" /></ArrayOfPropertyBagItem>

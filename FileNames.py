@@ -17,5 +17,5 @@ FRONTEND_XML_UPDATED = 'FECode_updated.xml'
 CS_UPDATED_XML = 'CSUpdatedCode.xml'
 
 
-# MODEL_NAME = 'claude-4.5-sonnet'
-MODEL_NAME = 'gemini-3.1-pro'
+MODEL_NAME = 'claude-4.6-sonnet-medium'
+# MODEL_NAME = 'gpt-5.4-high-fast'
