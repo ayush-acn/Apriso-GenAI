@@ -31,7 +31,7 @@ def get_cursor():
     return JSONResponse(status_code=200, content=content)
 
 
-REQUEST_TIMEOUT_SEC = 15 * 60  # 15 minutes for long-running /run-cursor
+REQUEST_TIMEOUT_SEC = 30 * 60  # 15 minutes for long-running /run-cursor
 
 if __name__ == "__main__":
     # uvicorn.run("server:app", host="localhost", port=8080, reload=True)

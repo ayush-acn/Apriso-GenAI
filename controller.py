@@ -17,7 +17,8 @@ def runCursorAgent(prompt):
     print("Generating Code...")
     
     result = subprocess.run(
-        ['cmd', '/c', 'cursor-agent', '-f', '-p', prompt,'--model', MODEL_NAME],
+        # ['cmd', '/c', 'cursor-agent', '-f', '-p', prompt,'--model', MODEL_NAME],
+        ['cmd', '/c', 'cursor-agent', '-f', '-p', f'/orchestrator {prompt}','--model', MODEL_NAME],
         capture_output = True,
         text = True
     )
@@ -25,10 +26,7 @@ def runCursorAgent(prompt):
     if result.returncode == 0:
         print("Output:\n", result.stdout)
         print("Code Generated Successfully")
-   
-        # 2 Agents - Parallel
-            # 1. Generate Test Cases
-            # 2. Doc to explain the code
+
     else:
         print("Error:\n", result.stderr)
         print("Error: Code Generation Failed")
@@ -72,7 +70,6 @@ def updateCS(conn, xml_code, function_id, new_row_id):
         print(f"Error updating code: {e}")
 
 
-
 conn = getDBConnection()
 os.makedirs(ORIGINAL_FILES, exist_ok=True)
 os.makedirs(UPDATED_FILES, exist_ok=True)
@@ -93,12 +90,16 @@ def execute(json_data):
         print(f"Record created in Custom table, ID={new_row_id}")
 
     changes = runCursorAgent(prompt)
+    print("Code Generated Completed")
     if function_type == 28:
         updated_code = read_file(FRONTEND_XML_UPDATED, UPDATED_FILES)
     elif function_type == 9:
         updated_code = updateCS(conn, xml_code, function_id, new_row_id)
 
     update_tables(conn, json_data, updated_code)
+
+    test_result = read_json('test_result.json', r'Artifacts\UnitTestCases\reports')
+    print(test_result.get('test_cases_failed'))
 
     return {
         "changes": changes,

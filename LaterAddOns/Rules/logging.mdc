@@ -33,3 +33,6 @@ When the parent agent is invoked from the CLI, Editor, or any other mode and it 
 
 - `DocumentationGenrator` to generate or update documentation for the generated code.
 - `UnitTestCaseGenerator` to generate or update unit test cases for the generated code.
+---
+alwaysApply: true
+---

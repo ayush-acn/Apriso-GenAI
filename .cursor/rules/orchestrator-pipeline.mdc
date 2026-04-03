@@ -1,0 +1,63 @@
+---
+description: Enforces that the orchestrator agent always runs the full agentic pipeline before returning a response to the user.
+alwaysApply: true
+---
+
+# Orchestrator: Mandatory Full Pipeline Execution
+
+The **orchestrator** agent defined in `.cursor/agents/orchestrator.md` MUST complete every stage of the pipeline below before producing any final response to the user. Returning early or skipping any stage is not allowed.
+
+## Required Pipeline (strict order)
+
+```
+orchestrator
+  └─► code-generator          (subagent — sequential, must finish before step 3)
+        └─► orchestrator       (receives code-generator output)
+              ├─► UnitTestCaseGenerator   ─┐  (subagents — MUST run in parallel)
+              └─► doc-generator           ─┘
+                    │
+                    ▼ (doc-generator finishes → back to orchestrator)
+              UnitTestCaseGenerator
+                    │
+                    ├─► xml-js-converter  (subagent — only if any updated file is XML)
+                    │     └─► UnitTestCaseGenerator  (back, continues after conversion)
+                    │
+                    └─► test-executor     (subagent — runs all generated unit tests)
+                          └─► orchestrator  (receives test results)
+                                │
+                                ▼
+                          Return final JSON response to user
+```
+
+## Stage-by-Stage Rules
+
+### Stage 1 — Code Generation (sequential)
+- Invoke `code-generator` as a subagent.
+- Wait for it to return a structured JSON result before continuing.
+- Do **not** proceed to Stage 2 until `code-generator` has completed.
+
+### Stage 2 — Parallel: Unit Test Case Generation + Documentation (parallel)
+- Invoke **both** `UnitTestCaseGenerator` and `doc-generator` as subagents **in the same message / batch**, so they run concurrently.
+- Do **not** invoke one and wait before invoking the other.
+- Collect outputs from both before continuing.
+
+### Stage 3 — XML-to-JS Conversion (conditional, inside UTC flow)
+- This stage is owned by `UnitTestCaseGenerator`, not the orchestrator directly.
+- If any file produced by `code-generator` is an XML file, `UnitTestCaseGenerator` MUST invoke `xml-js-converter` before generating test specs.
+- `UnitTestCaseGenerator` waits for `xml-js-converter` to return before generating tests.
+
+### Stage 4 — Test Execution (sequential, after UTC generation)
+- After `UnitTestCaseGenerator` finishes generating all test cases, it MUST invoke `test-executor`.
+- `test-executor` runs all generated tests and returns results to the orchestrator.
+
+### Stage 5 — Final Response to User
+- Only after ALL of the above stages are complete may the orchestrator return a response.
+- The response MUST be in the JSON format specified in `orchestrator.md`.
+- The response MUST include file-change summary, total test count, passed/failed counts, and detail on any failed test cases.
+
+## Hard Constraints
+- **Never return to the user before all stages complete.**
+- **Never skip `test-executor`** even if all tests are expected to pass.
+- **Never skip `doc-generator`** even if the change appears trivial.
+- **`UnitTestCaseGenerator` and `doc-generator` MUST always be launched in parallel** — never sequentially.
+- **`xml-js-converter` is only invoked when an XML file is present** in `Artifacts/UpdatedFiles/`; skip it otherwise.

@@ -1,0 +1,72 @@
+---
+description: Log agent invocation and execution details in a structured format for all agents in the pipeline.
+alwaysApply: true
+---
+
+# Agent Execution Logging
+
+All agents in the pipeline MUST log their invocation and completion timestamps to a **single shared log file** created by the orchestrator. Every agent — orchestrator, code-generator, UnitTestCaseGenerator, doc-generator, xml-js-converter, test-executor — writes to the same file.
+
+---
+
+## Log File Creation (Orchestrator only)
+
+When the **orchestrator** starts, it MUST:
+1. Determine the log file name using the current timestamp: `logs/<YYYY-MM-DD_HHmmss>.log` (e.g. `logs/2026-04-02_143052.log`).
+2. Create the `logs/` directory if it does not exist.
+3. Create the log file and write the header row and its own "Agent Started" row as its **very first action**.
+4. Pass the resolved `log_file_path` string to **every subagent** it invokes, as part of that subagent's input payload.
+
+---
+
+## Log File Usage (All subagents)
+
+When any subagent (code-generator, UnitTestCaseGenerator, doc-generator, xml-js-converter, test-executor) receives a `log_file_path` in its input:
+1. **FIRST action**: Append its own "Agent Started" row to `log_file_path`.
+2. Perform its normal work.
+3. **LAST action**: Append its own "Agent Ended" row to `log_file_path`.
+
+Subagents MUST NOT create a new log file. They only append to the path provided.
+
+---
+
+## Logging Rules
+
+- Logs are maintained in the `logs/` directory.
+- Log files are named as `<YYYY-MM-DD_HHmmss>.log` (e.g., `2026-04-01_143052.log`).
+- **Capture exact timestamps**: Log the precise time when the agent **starts execution** and the precise time when it **stops execution**.
+- **Model resolution**: If an agent's model is set to "inherit", log the actual model name inherited from the parent agent. Never log "inherit" in the Model Used column.
+- If the `logs/` directory does not exist, create it.
+- Always **append** to the shared log file — never overwrite it.
+
+---
+
+## How to Write a Log Entry
+
+Use the Write/StrReplace tool or Shell to **append** a row to the log file. Each row follows the pipe-delimited table format below. Always read the current file contents first, then append the new row.
+
+---
+
+## Logging Format
+
+| Date | Time | Log Type | Agent Name | Model Used | Called By |
+|------------|----------|---------------|----------------------------|----------------------|------------|
+| 2026-03-27 | 10:00:00 | Agent Started | orchestrator               | claude-4.6-sonnet    | User       |
+| 2026-03-27 | 10:00:02 | Agent Started | code-generator             | claude-4.6-sonnet    | orchestrator |
+| 2026-03-27 | 10:00:45 | Agent Ended   | code-generator             | claude-4.6-sonnet    | orchestrator |
+| 2026-03-27 | 10:00:46 | Agent Started | UnitTestCaseGenerator      | claude-4.5-sonnet    | orchestrator |
+| 2026-03-27 | 10:00:46 | Agent Started | DocumentationGenrator      | composer-2-fast      | orchestrator |
+| 2026-03-27 | 10:02:40 | Agent Ended   | UnitTestCaseGenerator      | claude-4.5-sonnet    | orchestrator |
+| 2026-03-27 | 10:02:40 | Agent Ended   | DocumentationGenrator      | composer-2-fast      | orchestrator |
+| 2026-03-27 | 10:02:43 | Agent Ended   | orchestrator               | claude-4.6-sonnet    | User       |
+
+---
+
+## Log File Header
+
+The header MUST be written once, by the orchestrator, when the file is created:
+
+```
+| Date | Time | Log Type | Agent Name | Model Used | Called By |
+|------------|----------|---------------|----------------------------|----------------------|------------|
+```
