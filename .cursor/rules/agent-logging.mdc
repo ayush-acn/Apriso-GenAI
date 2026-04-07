@@ -1,0 +1,36 @@
+---
+description: Standard logging format for all agents in the pipeline
+alwaysApply: false
+---
+
+# Agent Logging Standard
+
+All agents receive a `log_file_path` parameter and MUST log their start and end times.
+
+## PowerShell Logging Command
+
+```powershell
+# At agent start (FIRST action)
+Add-Content -Path "<log_file_path>" -Value "| $(Get-Date -Format 'yyyy-MM-dd') | $(Get-Date -Format 'HH:mm:ss') | Agent Started | <agent-name> | <model-name> | <caller-name> |"
+
+# At agent end (LAST action)
+Add-Content -Path "<log_file_path>" -Value "| $(Get-Date -Format 'yyyy-MM-dd') | $(Get-Date -Format 'HH:mm:ss') | Agent Ended | <agent-name> | <model-name> | <caller-name> |"
+```
+
+## Log Format
+
+| Date | Time | Log Type | Agent Name | Model Used | Called By |
+|------|------|----------|------------|------------|-----------|
+| 2026-04-07 | 10:00:00 | Agent Started | agent-name | model | caller |
+| 2026-04-07 | 10:05:00 | Agent Ended | agent-name | model | caller |
+
+## Agent-Specific Values
+
+| Agent | Model | Called By |
+|-------|-------|-----------|
+| orchestrator | gpt-5.4-high | User |
+| code-generator | gpt-5.4-medium | orchestrator |
+| UnitTestCaseGenerator | claude-4.5-sonnet | orchestrator |
+| DocumentationGenrator | composer-2-fast | orchestrator |
+| xml-js-converter | composer-1.5 | UnitTestCaseGenerator |
+| test-executor | claude-4-sonnet-thinking | UnitTestCaseGenerator |

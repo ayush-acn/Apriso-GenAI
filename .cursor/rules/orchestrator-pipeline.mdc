@@ -7,6 +7,17 @@ alwaysApply: true
 
 The **orchestrator** agent defined in `.cursor/agents/orchestrator.md` MUST complete every stage of the pipeline below before producing any final response to the user. Returning early or skipping any stage is not allowed.
 
+## Agent Names & Subagent Types
+
+| Agent File | Agent Name (in frontmatter) | Subagent Type (for Task tool) |
+|------------|----------------------------|--------------------------------|
+| orchestrator.md | orchestrator | orchestrator |
+| code-generator.md | code-generator | code-generator |
+| utc-generator.md | UnitTestCaseGenerator | UnitTestCaseGenerator |
+| doc-generator.md | DocumentationGenrator | DocumentationGenrator |
+| xml-js-converter.md | xml-js-converter | xml-js-converter |
+| test-executor.md | test-executor | test-executor |
+
 ## Required Pipeline (strict order)
 
 ```
@@ -14,9 +25,9 @@ orchestrator
   └─► code-generator          (subagent — sequential, must finish before step 3)
         └─► orchestrator       (receives code-generator output)
               ├─► UnitTestCaseGenerator   ─┐  (subagents — MUST run in parallel)
-              └─► doc-generator           ─┘
+              └─► DocumentationGenrator   ─┘
                     │
-                    ▼ (doc-generator finishes → back to orchestrator)
+                    ▼ (DocumentationGenrator finishes → back to orchestrator)
               UnitTestCaseGenerator
                     │
                     ├─► xml-js-converter  (subagent — only if any updated file is XML)
@@ -29,6 +40,50 @@ orchestrator
                           Return final JSON response to user
 ```
 
+## Detailed Pipeline Flow
+
+```
+User Request
+    ↓
+orchestrator (Step 0: Create log file)
+    ↓
+orchestrator (Step 1: Analyze request)
+    ↓
+code-generator (Step 2: Sequential - wait for completion)
+    ↓
+orchestrator receives code-generator output
+    ↓
+Step 3: PARALLEL LAUNCH (same message, 2 Task calls)
+    ├─→ UnitTestCaseGenerator
+    │       ↓
+    │   xml-js-converter (if XML present)
+    │       ↓
+    │   Generate spec files
+    │       ↓
+    │   test-executor (uses test-execution-workflow skill)
+    │       ↓
+    │   Returns to UnitTestCaseGenerator
+    │
+    └─→ DocumentationGenrator
+            ↓
+        Generate Docs/Updates_documentation.md
+    
+    ↓
+orchestrator (Step 4: Collect outputs from both agents)
+    ↓
+orchestrator (Step 5: Validate 5 required outputs)
+    ├─ Check 1: Spec files exist
+    ├─ Check 2: test_results.json exists
+    ├─ Check 3: main_report.html exists
+    ├─ Check 4: Per-file HTML reports exist
+    └─ Check 5: Documentation exists
+    
+    If any fail → Re-invoke agent with explicit instructions
+    
+    ↓
+orchestrator (Step 6: Log end, return JSON)
+```
+
 ## Stage-by-Stage Rules
 
 ### Stage 1 — Code Generation (sequential)
@@ -37,9 +92,24 @@ orchestrator
 - Do **not** proceed to Stage 2 until `code-generator` has completed.
 
 ### Stage 2 — Parallel: Unit Test Case Generation + Documentation (parallel)
-- Invoke **both** `UnitTestCaseGenerator` and `doc-generator` as subagents **in the same message / batch**, so they run concurrently.
+- Invoke **both** `UnitTestCaseGenerator` and `DocumentationGenrator` as subagents **in the same message / batch**, so they run concurrently.
 - Do **not** invoke one and wait before invoking the other.
 - Collect outputs from both before continuing.
+
+**CORRECT - Both in same message:**
+```
+Task 1: UnitTestCaseGenerator with prompt...
+Task 2: DocumentationGenrator with prompt...
+[Send both at once]
+```
+
+**WRONG - Sequential:**
+```
+Task 1: UnitTestCaseGenerator
+[Wait for response]
+Task 2: DocumentationGenrator
+[Wait for response]
+```
 
 ### Stage 3 — XML-to-JS Conversion (conditional, inside UTC flow)
 - This stage is owned by `UnitTestCaseGenerator`, not the orchestrator directly.
@@ -55,9 +125,53 @@ orchestrator
 - The response MUST be in the JSON format specified in `orchestrator.md`.
 - The response MUST include file-change summary, total test count, passed/failed counts, and detail on any failed test cases.
 
+## Expected Outputs
+
+After pipeline completes, these MUST exist:
+
+| Output | Path | Created By |
+|--------|------|------------|
+| Updated code | `Artifacts/UpdatedFiles/*` | code-generator |
+| Spec files | `Artifacts/UnitTestCases/spec/*.spec.js` | UnitTestCaseGenerator |
+| Test results JSON | `Artifacts/UnitTestCases/reports/test_results.json` | test-executor |
+| Master HTML | `Artifacts/UnitTestCases/reports/main_report.html` | test-executor |
+| Per-file HTML | `Artifacts/UnitTestCases/reports/files/*.html` | test-executor |
+| Documentation | `Docs/Updates_documentation.md` | DocumentationGenrator |
+| Log file | `logs/<timestamp>.log` | All agents |
+
+## Validation Commands
+
+```powershell
+# Check 1: Spec files exist (count > 0)
+(Get-ChildItem "Artifacts/UnitTestCases/spec" -Filter "*.spec.js" -EA SilentlyContinue).Count
+
+# Check 2: test_results.json exists
+Test-Path "Artifacts/UnitTestCases/reports/test_results.json"
+
+# Check 3: main_report.html exists
+Test-Path "Artifacts/UnitTestCases/reports/main_report.html"
+
+# Check 4: Per-file HTML reports exist (count > 0)
+(Get-ChildItem "Artifacts/UnitTestCases/reports/files" -Filter "*.html" -EA SilentlyContinue).Count
+
+# Check 5: Documentation exists
+Test-Path "Docs/Updates_documentation.md"
+```
+
 ## Hard Constraints
-- **Never return to the user before all stages complete.**
+- **Never return to the user before all stages complete AND all 5 validation checks pass.**
 - **Never skip `test-executor`** even if all tests are expected to pass.
-- **Never skip `doc-generator`** even if the change appears trivial.
-- **`UnitTestCaseGenerator` and `doc-generator` MUST always be launched in parallel** — never sequentially.
+- **Never skip `DocumentationGenrator`** even if the change appears trivial.
+- **`UnitTestCaseGenerator` and `DocumentationGenrator` MUST always be launched in parallel** — invoke both in the same message using multiple Task tool calls.
 - **`xml-js-converter` is only invoked when an XML file is present** in `Artifacts/UpdatedFiles/`; skip it otherwise.
+- **test-executor MUST use test-execution-workflow skill** and generate all HTML reports.
+
+## Common Issues & Solutions
+
+| Issue | Cause | Solution |
+|-------|-------|----------|
+| Documentation not generated | DocumentationGenrator not invoked | Check Step 3 invokes BOTH agents in parallel |
+| HTML reports missing | test-executor didn't use skill | Check UnitTestCaseGenerator passes "use test-execution-workflow skill" instruction |
+| Agents not parallel | Task calls sent sequentially | Launch both Task calls in SINGLE message |
+| Validation fails | Output files missing | Re-invoke failed agent with explicit instructions |
+      
