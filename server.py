@@ -2,6 +2,7 @@ from fastapi import FastAPI, Request
 from fastapi.responses import JSONResponse
 import uvicorn
 from controller import execute
+import time
 
 app = FastAPI()
 
@@ -15,16 +16,11 @@ def read_root():
 async def run_cursor(request: Request):
     data = await request.json()
     print("Data received from client:")
+    start_time = time.time()
     content = execute(data)     
+    print(f"Time taken: {time.time() - start_time} seconds")
     return JSONResponse(status_code=200, content=content)
     
-# @app.post("/run-cursor")
-# async def run_cursor(request: Request):
-#     data = await request.json()
-#     print(data)
-#     content = {"message": "Run Cursor post is working...","data": data, "status": 200}
-#     return JSONResponse(status_code=200, content=content)
-
 @app.get("/run-cursor")
 def get_cursor():
     content = {"message": "Run Cursor get is working...", "status": 200}

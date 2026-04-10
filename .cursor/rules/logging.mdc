@@ -1,72 +1,59 @@
 ---
-description: Log agent invocation and execution details in a structured format for all agents in the pipeline.
+description: Mandatory ordered logging — start first, end last; exact timestamps; shared log file.
 alwaysApply: true
 ---
 
-# Agent Execution Logging
+# Agent execution logging
 
-All agents in the pipeline MUST log their invocation and completion timestamps to a **single shared log file** created by the orchestrator. Every agent — orchestrator, code-generator, UnitTestCaseGenerator, doc-generator, xml-js-converter, test-executor — writes to the same file.
+**Mandatory.** Every pipeline agent must log; skipping start/end is not allowed.
 
----
+All agents write **start** and **end** rows to **one shared file** created by the orchestrator: `logs/<YYYY-MM-DD_HHmmss>.log`.
 
-## Log File Creation (Orchestrator only)
+## Order of operations (strict)
 
-When the **orchestrator** starts, it MUST:
-1. Determine the log file name using the current timestamp: `logs/<YYYY-MM-DD_HHmmss>.log` (e.g. `logs/2026-04-02_143052.log`).
-2. Create the `logs/` directory if it does not exist.
-3. Create the log file and write the header row and its own "Agent Started" row as its **very first action**.
-4. Pass the resolved `log_file_path` string to **every subagent** it invokes, as part of that subagent's input payload.
+1. **First thing:** append the **Agent Started** row using the **exact current** date and time at that moment — then begin reasoning, planning, and execution. Nothing (no thinking, no tools, no output) before the start log.
+2. **Last thing:** append the **Agent Ended** row using the **exact current** date and time at that moment — then **stop immediately** (no further steps, tools, or narration after the end log).
 
----
+## Orchestrator
 
-## Log File Usage (All subagents)
+1. Create `logs/` if missing.  
+2. Create the log file: **header** + orchestrator **Agent Started** (real time now) — this is the orchestrator’s first substantive action.  
+3. Pass `log_file_path` to every subagent.
 
-When any subagent (code-generator, UnitTestCaseGenerator, doc-generator, xml-js-converter, test-executor) receives a `log_file_path` in its input:
-1. **FIRST action**: Append its own "Agent Started" row to `log_file_path`.
-2. Perform its normal work.
-3. **LAST action**: Append its own "Agent Ended" row to `log_file_path`.
+## Subagents
 
-Subagents MUST NOT create a new log file. They only append to the path provided.
+1. **First action only:** append **Agent Started** (exact time now).  
+2. Then do all work (thinking, tools, execution).  
+3. **Last action only:** append **Agent Ended** (exact time now), then exit.  
+   Do **not** create a new log file; only append to the given path.
 
----
+## Rules
 
-## Logging Rules
+- **Timestamps:** Use the clock at append time — do not backdate, estimate, or reuse an earlier time for start/end.  
+- **Append only** — never overwrite the file.  
+- **Model Used:** log the resolved model name; if the agent uses `"inherit"`, log the parent’s model, not the word `inherit`.
 
-- Logs are maintained in the `logs/` directory.
-- Log files are named as `<YYYY-MM-DD_HHmmss>.log` (e.g., `2026-04-01_143052.log`).
-- **Capture exact timestamps**: Log the precise time when the agent **starts execution** and the precise time when it **stops execution**.
-- **Model resolution**: If an agent's model is set to "inherit", log the actual model name inherited from the parent agent. Never log "inherit" in the Model Used column.
-- If the `logs/` directory does not exist, create it.
-- Always **append** to the shared log file — never overwrite it.
+## Row format
 
----
-
-## How to Write a Log Entry
-
-Use the Write/StrReplace tool or Shell to **append** a row to the log file. Each row follows the pipe-delimited table format below. Always read the current file contents first, then append the new row.
-
----
-
-## Logging Format
+Pipe-delimited, one row per line (markdown table style):
 
 | Date | Time | Log Type | Agent Name | Model Used | Called By |
-|------------|----------|---------------|----------------------------|----------------------|------------|
-| 2026-03-27 | 10:00:00 | Agent Started | orchestrator               | claude-4.6-sonnet    | User       |
-| 2026-03-27 | 10:00:02 | Agent Started | code-generator             | claude-4.6-sonnet    | orchestrator |
-| 2026-03-27 | 10:00:45 | Agent Ended   | code-generator             | claude-4.6-sonnet    | orchestrator |
-| 2026-03-27 | 10:00:46 | Agent Started | UnitTestCaseGenerator      | claude-4.5-sonnet    | orchestrator |
-| 2026-03-27 | 10:00:46 | Agent Started | DocumentationGenrator      | composer-2-fast      | orchestrator |
-| 2026-03-27 | 10:02:40 | Agent Ended   | UnitTestCaseGenerator      | claude-4.5-sonnet    | orchestrator |
-| 2026-03-27 | 10:02:40 | Agent Ended   | DocumentationGenrator      | composer-2-fast      | orchestrator |
-| 2026-03-27 | 10:02:43 | Agent Ended   | orchestrator               | claude-4.6-sonnet    | User       |
+|------|------|----------|------------|------------|-----------|
+| <Current Date> | <Current Time> | Agent Started | <agent> | <model used by the agent> | <caller> |
 
----
+**Log types:** `Agent Started` | `Agent Ended`  
+**Agents:** orchestrator, code-generator, UnitTestCaseGenerator, DocumentationGenerator, xml-js-converter, test-executor.  
+**Called By:** e.g. `User`, `orchestrator`, `UnitTestCaseGenerator` as appropriate.
 
-## Log File Header
+Example rows:
 
-The header MUST be written once, by the orchestrator, when the file is created:
+| 2026-04-07 | 10:00:00 | Agent Started | code-generator | claude-4.6-sonnet | orchestrator |
+| 2026-04-07 | 10:00:45 | Agent Ended | code-generator | claude-4.6-sonnet | orchestrator |
 
-```
-| Date | Time | Log Type | Agent Name | Model Used | Called By |
-|------------|----------|---------------|----------------------------|----------------------|------------|
+Implementation: read the file, then append (Write/StrReplace or shell). On Windows you can use:
+
+```powershell
+Add-Content -Path "<log_file_path>" -Value "| $(Get-Date -Format 'yyyy-MM-dd') | $(Get-Date -Format 'HH:mm:ss') | Agent Started | <agent> | <model> | <caller> |"
+# ... work ...
+Add-Content -Path "<log_file_path>" -Value "| $(Get-Date -Format 'yyyy-MM-dd') | $(Get-Date -Format 'HH:mm:ss') | Agent Ended | <agent> | <model> | <caller> |"
 ```

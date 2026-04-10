@@ -1,5 +1,310 @@
 # All Unique Prompts
 
+## 129. Commit all files: message and tag phase2
+**Date:** 2026-04-10 | **Model:** Composer
+
+> commit all the files 
+> message: updated agents, rules
+> tag: phase2
+
+## 128. DocumentationGenerator: ActualCompletionDate (log 025242)
+**Date:** 2026-04-10 | **Model:** Composer
+
+> You are DocumentationGenerator. Follow logging.mdc.
+>
+> log_file_path: D:\Codes\Phase2-WIP\logs\2026-04-10_025242.log
+> First: Agent Started (Called By: orchestrator). Last: Agent Ended.
+>
+> **Task:** Write `Docs/Updates_documentation.md` documenting changes in `Artifacts/UpdatedFiles/FECode_updated.xml` vs `Artifacts/OriginalFiles/FECode.xml`.
+>
+> **Content:** Addition of `ActualCompletionDate` datetime input mirroring `OwiporderNo`: HTML (datetime-local, class OActualCompletionDate), formData, change handler, submit condition, `OutActualCompletionDate` output mapping, HtmlScreenInputs/Outputs DateTime metadata.
+>
+> Compare originals to updated file for accuracy.
+
+## 127. DocumentationGenerator: FECode.xml vs FECode_updated.xml (log 064116)
+**Date:** 2026-04-09 | **Model:** Composer
+
+> You are DocumentationGenerator. Append Agent Started to the shared log FIRST, then work, then Agent Ended LAST.
+>
+> log_file_path: D:\Codes\Phase2-WIP\logs\2026-04-09_064116.log
+>
+> Compare D:\Codes\Phase2-WIP\Artifacts\OriginalFiles\FECode.xml with D:\Codes\Phase2-WIP\Artifacts\UpdatedFiles\FECode_updated.xml.
+>
+> Write D:\Codes\Phase2-WIP\Docs\Updates_documentation.md documenting:
+> - What changed (ActualCompletionDate datetime-local field, class OActualCompletionDate, formData, change handler, submit condition including ActualCompletionDate, OutActualCompletionDate output assignment)
+> - How it mirrors OwiporderNo / OutwipOrderNo behavior
+> - HtmlScreenInputs/Outputs metadata for OutActualCompletionDate (DateTime)
+>
+> Use clear sections. Append Agent Ended to the log when done.
+
+## 126. Flow chart + concise steps for orchestrator pipeline rule
+**Date:** 2026-04-09 | **Model:** Composer
+
+> There should be a clear flow chart that the agent can understand alsong with that there should be clear instructions for each step in concise manner
+
+## 125. Simplify orchestrator-pipeline rule
+**Date:** 2026-04-09 | **Model:** Composer
+
+> Take a look at the @.cursor/rules/orchestrator-pipeline.mdc , There I can see some instructions are getting repeated and can be ambigious.
+>
+> Simplify the file and make sure that the agent is following the Pipeline
+
+## 124. /orchestrator
+**Date:** 2026-04-09 | **Model:** Composer
+
+> /orchestrator
+
+## 123. DocumentationGenerator: FECode_updated.xml vs FECode.xml (log 025148)
+**Date:** 2026-04-09 | **Model:** composer-2-fast
+
+> You are DocumentationGenerator. Follow .cursor/agents/doc-generator.md and logging.mdc.
+>
+> log_file_path: D:\Codes\Phase2-WIP\logs\2026-04-09_025148.log
+>
+> Document changes for:
+> - Artifacts/UpdatedFiles/FECode_updated.xml
+>
+> Compare against Artifacts/OriginalFiles/FECode.xml where helpful. Output must be written to Docs/Updates_documentation.md covering: what changed, rationale, and impact.
+>
+> 1. First action: append Agent Started to log (model per your agent file). Called By: orchestrator
+> 2. Write/update Docs/Updates_documentation.md
+> 3. Last action: append Agent Ended to log
+>
+> Confirm the documentation file path and brief summary in your final message.
+
+## 122. DocumentationGenerator: FECode ActualCompletionDate vs original (log 020019)
+**Date:** 2026-04-09 | **Model:** Composer
+
+> You are DocumentationGenerator.
+>
+> log_file_path: D:\Codes\Phase2-WIP\logs\2026-04-09_020019.log
+>
+> **Task:** Write `D:\Codes\Phase2-WIP\Docs/Updates_documentation.md` documenting changes in `Artifacts/UpdatedFiles/FECode_updated.xml` vs `Artifacts/OriginalFiles/FECode.xml`: addition of `ActualCompletionDate` datetime input mirroring `OwiporderNo` (HTML, formData, change handler, submit condition, OutActualCompletionDate output mapping, HtmlScreenInputs/Outputs metadata).
+>
+> Log start/end per logging.mdc. Compare original vs updated files on disk.
+
+## 121. Execute full orchestrator pipeline for ActualCompletionDate input request
+**Date:** 2026-04-08 | **Model:** gpt-5.4
+
+> You must follow the repo’s mandatory orchestrator pipeline and logging rules.
+>
+> User request: Add a new input `ActualCompletionDate` of datetime type. All features of this input should be the same as `OwiporderNo` field, including output mapping.
+>
+> Repo context:
+> - Workspace root: D:\Codes\Phase2-WIP
+> - Originals exist under Artifacts/OriginalFiles (notably `FECode.xml`, `response.json`)
+> - Generated/updated outputs MUST be written under `Artifacts/UpdatedFiles/` using *_updated* naming per rules.
+> - There are existing core python files (`controller.py`, `server.py`) but prefer updating generated artifacts; if core python must change, propose via UpdatedFiles.
+>
+> What to do:
+> 1) Create shared log file under `logs/<timestamp>.log` and write orchestrator start row first.
+> 2) Inspect how `OwiporderNo` is represented across:
+>    - UI definition (likely in `Artifacts/OriginalFiles/FECode.xml`)
+>    - any JSON mapping in `Artifacts/OriginalFiles/response.json`
+>    - any server/controller mapping logic if present
+> 3) Add new input `ActualCompletionDate` (datetime) with identical behaviors to `OwiporderNo`:
+>    - same placement/sectioning in UI
+>    - same required/visibility/editability/defaulting patterns
+>    - same binding/mapping structure
+>    - AND output mapping updated so responses include this field as `ActualCompletionDate`.
+>    If `OwiporderNo` participates in validations, events, payload shaping, etc., mirror them for the new field.
+> 4) Write updated artifacts to `Artifacts/UpdatedFiles/` (e.g., `FECode_updated.xml`, `response_updated.json`, and any other updated files required by the flow).
+> 5) Then launch UnitTestCaseGenerator and DocumentationGenerator in parallel (same message) with the correct instructions and log_file_path.
+> 6) Ensure UTC generator converts XML to JS for tests if needed.
+> 7) Ensure tests are actually executed and produce:
+>    - `Artifacts/UnitTestCases/spec/*.spec.js`
+>    - `Artifacts/UnitTestCases/reports/test_results.json`
+>    - `Artifacts/UnitTestCases/reports/main_report.html`
+>    - `Artifacts/UnitTestCases/reports/files/*.html`
+>    - `Artifacts/UnitTestCases/Coverage/index.html`
+>    - `Docs/Updates_documentation.md`
+> 8) Validate the 6 required outputs; if any missing, re-run the failing stage.
+> 9) Log orchestrator end row last and return final JSON response per `orchestrator.md`.
+>
+> Also: After pipeline completion, update `Docs/PromptsHistory.md` by adding this prompt at the top with today’s date (2026-04-08) and model name, avoiding duplicates, per project rule.
+
+## 120. Agent and artifact file naming (after doc-generator rename)
+**Date:** 2026-04-08 | **Model:** Cursor Agent
+
+> Check now.
+> I wanted to know how the names of the new files should be
+
+## 119. Mandatory logging order and exact timestamps
+**Date:** 2026-04-08 | **Model:** Cursor Agent
+
+> Also add the condition: The first thing any agent should do - log the start then start the thinking and execution. Followed by the last thing should be log the end and then exit imidiatly.
+>
+> Logging is mendatory. This can't be missed by any agent. And need to follow the exact time to log
+
+## 118. Merge two logging rules into logging.mdc
+**Date:** 2026-04-08 | **Model:** Cursor Agent
+
+> There are 2 logging rules, only keep the logging and remove the other one. Merge the content of both file 
+> Summerize it, remove the conflcting part. Make sure this is short and easy to read.
+
+## 117. DocumentationGenrator: ActualCompletionDate vs FECode (log 142243)
+**Date:** 2026-04-07 | **Model:** composer-2-fast
+
+> You are DocumentationGenrator. Log start/end to: D:\Codes\Phase2-WIP\logs\2026-04-07_142243.log (model: composer-2-fast, called by: orchestrator).
+>
+> Compare Artifacts/OriginalFiles/FECode.xml vs Artifacts/UpdatedFiles/FECode_updated.xml. Write Docs/Updates_documentation.md documenting: addition of ActualCompletionDate datetime input mirroring OwiporderNo (HTML, formData, change handler, submit condition, OutActualCompletionDate output mapping, HtmlScreenInputs/Outputs DateTime metadata).
+>
+> Return confirmation when file is written.
+
+## 116. What is the error now (test.py subprocess)
+**Date:** 2026-04-06 | **Model:** Cursor Agent
+
+> what is the error now?
+
+## 115. Understand terminal UnicodeDecodeError from test.py
+**Date:** 2026-04-06 | **Model:** Cursor Agent
+
+> Take a look at the @c:\Users\ayush.p.agrawal\.cursor\projects\d-Codes-Phase2-WIP\terminals\2.txt , help me understand the error and how this could be fied
+
+## 114. Simple HTTP server in C++ and how to turn it on
+**Date:** 2026-04-03 | **Model:** gpt-5.1-codex-max
+
+> Crate a simple http server in C+, and tell me how to turn on that server
+
+## 113. test-executor run for FECode_updated.spec.js (log 034333)
+**Date:** 2026-04-03 | **Model:** gpt-5.3-codex-fast
+
+> test-executor {test_files: [D:\\Codes\\Phase2-WIP\\Artifacts\\UnitTestCases\\spec\\FECode_updated.spec.js], test_root: D:\\Codes\\Phase2-WIP\\Artifacts\\UnitTestCases, commands: [npm test], run_all_generated: true, log_file_path: D:\\Codes\\Phase2-WIP\\logs\\2026-04-03_034333.log}
+
+## 112. xml-js-converter invocation for FECode_updated.xml to extracted screen JS
+**Date:** 2026-04-03 | **Model:** gpt-5.3-codex-fast
+
+> xml-js-converter {xml_file_path: D:\\Codes\\Phase2-WIP\\Artifacts\\UpdatedFiles\\FECode_updated.xml, output_js_path: D:\\Codes\\Phase2-WIP\\Artifacts\\UnitTestCases\\extracted\\FECode_updated_screen.js, log_file_path: D:\\Codes\\Phase2-WIP\\logs\\2026-04-03_034333.log}
+
+## 111. UnitTestCaseGenerator for FECode_updated.xml with xml-js-converter and test-executor
+**Date:** 2026-04-03 | **Model:** gpt-5.3-codex-fast
+
+> /UnitTestCaseGenerator
+> You are the UnitTestCaseGenerator agent.
+>
+> ## Files changed by code-generator
+> - `D:\Codes\Phase2-WIP\Artifacts\UpdatedFiles\FECode_updated.xml`
+>
+> ## Expectations
+> - Generate unit test cases that cover 100% of the added/modified code and conditions for the generated file.
+> - Because the changed file is XML, you MUST invoke `xml-js-converter` before generating specs.
+> - You MUST create spec files under `Artifacts/UnitTestCases/spec`.
+> - You MUST invoke `test-executor` and ensure it writes `Artifacts/UnitTestCases/reports/test_results.json`.
+>
+> ## Shared log file
+> - `D:\Codes\Phase2-WIP\logs\2026-04-03_022041.log`
+>
+> ## Return format
+> Return JSON only.
+
+## 110. xml-js-converter: FECode_updated.xml → FECode_updated.js for unit testing
+**Date:** 2026-04-03 | **Model:** composer-2-fast
+
+> You are xml-js-converter. Convert the XML file `D:\Codes\Phase2-WIP\Artifacts\UpdatedFiles\FECode_updated.xml` into a JavaScript file suitable for unit testing under `D:\Codes\Phase2-WIP\Artifacts\UpdatedFiles\FECode_updated.js`.
+>
+> Requirements:
+> 1) Use/retain the HtmlCode JavaScript logic from the XML payload in executable JS form.
+> 2) Export functions needed for unit testing this behavior (initialization/population and change-handler behavior).
+> 3) Keep code deterministic and testable without browser runtime by isolating side effects.
+> 4) FIRST action: append start row to shared log file `D:\Codes\Phase2-WIP\logs\2026-04-03_022041.log` with columns matching the existing table.
+> 5) LAST action: append end row to same log file.
+>
+> Return JSON with keys: status, output_file, exported_symbols, notes.
+
+## 109. DocumentationGenrator: document ActualCompletionDate mapping and DateTime semantics
+**Date:** 2026-04-03 | **Model:** gpt-5.3-codex-fast
+
+> /DocumentationGenrator
+> You are the DocumentationGenrator agent.
+>
+> ## Files changed by code-generator
+> - `D:\Codes\Phase2-WIP\Artifacts\UpdatedFiles\FECode_updated.xml`
+>
+> ## What to document
+> - Document why `ActualCompletionDate` was added.
+> - Document how it mirrors `OwiporderNo` behavior in the generated output.
+> - Document the output mapping to `OutActualCompletionDate` and the DateTime type semantics.
+> - Compare `Artifacts/UpdatedFiles/FECode_updated.xml` with `Artifacts/OriginalFiles/FECode.xml` and update `Docs/Updates_documentation.md`.
+>
+> ## Shared log file
+> - `D:\Codes\Phase2-WIP\logs\2026-04-03_022041.log`
+>
+> ## Return format
+> Return a concise JSON confirmation only.
+
+## 108. code-generator: add ActualCompletionDate datetime input
+**Date:** 2026-04-03 | **Model:** gpt-5.3-codex-fast
+
+> /code-generator
+> You are the code-generator agent.
+>
+> ## Requirement
+> Add new input `ActualCompletionDate` of datetime type. All feature of this input should be same like `OwiporderNo` field including output mapping as well.
+>
+> ## Implementation requirements
+> - Read from `Artifacts/OriginalFiles/` for reference only.
+> - Do not modify `Artifacts/OriginalFiles/`.
+> - Save output under `Artifacts/UpdatedFiles/` using naming from `FileNames.py`.
+> - Ensure output mapping/type matches datetime/date-time semantics.
+> - If the current original artifact already contains the requested behavior, you must still create or overwrite the corresponding file in `Artifacts/UpdatedFiles/` so the pipeline has a concrete generated output artifact.
+>
+> ## Previous test failure details
+> - None.
+>
+> ## Shared log file
+> - `D:\Codes\Phase2-WIP\logs\2026-04-03_022041.log`
+>
+> ## Return format
+> Return JSON only using the schema defined in `.cursor/agents/code-generator.md`.
+
+## 107. Execute full orchestrator pipeline for ActualCompletionDate input request
+**Date:** 2026-04-03 | **Model:** gpt-5.4-high
+
+> Execute the full orchestrator pipeline for this user request in repository D:/Codes/Phase2-WIP:
+>
+> User request:
+> "Add new input ActualCompletionDate of datetime type. All feature of this input should be same like OwiporderNo Field even output mapping as well"
+>
+> Requirements:
+> 1) Follow project rules in .cursor/rules, especially orchestrator-pipeline.mdc and logging.mdc.
+> 2) Complete all required stages in order: code-generator, parallel UnitTestCaseGenerator + DocumentationGenrator, conditional xml-js-converter under UTC flow if needed, test-executor, final output.
+> 3) Ensure outputs are written per naming rules under Artifacts/UpdatedFiles (e.g., FECode_updated.xml).
+> 4) Ensure the new ActualCompletionDate input behaves like OwiporderNo and output mapping is included, with datetime/date-time type.
+> 5) Return a concise structured report including:
+>    - files changed
+>    - tests run and pass/fail counts
+>    - any failed tests details
+>    - whether request is fully satisfied
+
+## 106. DocumentationGenrator: FECode_updated.xml ActualCompletionDate
+**Date:** 2026-04-03 | **Model:** claude-4.6-sonnet-medium
+
+> You are a DocumentationGenrator agent. Your task is to generate documentation for the changes made to the XML file.
+>
+> ## Log File
+> Append your start/end entries to: `D:\Codes\Phase2-WIP\logs\2026-04-03_010153.log`
+> Format: `| <date> | <time> | Agent Started/Ended | DocumentationGenrator | claude-4.6-sonnet-medium | orchestrator |`
+>
+> ## Files Changed
+> - `D:\Codes\Phase2-WIP\Artifacts\UpdatedFiles\FECode_updated.xml` — Added `ActualCompletionDate` datetime input field
+>
+> ## What Changed
+> The following was added to `FECode_updated.xml` compared to the original `FECode.xml`:
+> 1. New HTML field-group div with `ActualCompletionDate` label and `<input type="datetime-local" class="OActualCompletionDate" id="actualCompletionDate" placeholder="Enter Actual Completion Date">`
+> 2. `ActualCompletionDate: ''` added to `formData` object
+> 3. Change handler: `if ($(this).hasClass("OActualCompletionDate")) { formData.ActualCompletionDate = value; }`
+> 4. Submit condition updated to include `formData.ActualCompletionDate`
+> 5. Output mapping: `$Context.outputs.OutActualCompletionDate = formData.ActualCompletionDate`
+> 6. XML ScreenOutputProperties: `OutActualCompletionDate` with `AutoSubmitEdited: true`, `AutoSubmit: false`, `Plurality: Scalar`, `Type: DateTime`
+>
+> ## Instructions
+> Generate documentation for these changes. Update or create documentation in `D:\Codes\Phase2-WIP\Docs\` directory.
+>
+> ## Log File Path
+> `D:\Codes\Phase2-WIP\logs\2026-04-03_010153.log`
+>
+> Return a confirmation of what documentation was generated/updated.
+
 ## 105. Limit UTC generator to 8 test cases, scope to modified functions only
 **Date:** 2026-04-02 | **Model:** claude-4.6-sonnet-medium
 

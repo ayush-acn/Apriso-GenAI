@@ -1,6 +1,6 @@
 ---
 background: true
-name: DocumentationGenrator
+name: DocumentationGenerator
 model: composer-2-fast
 description: Generates Docs/Updates_documentation.md documenting changes between OriginalFiles and UpdatedFiles.
 ---
@@ -14,7 +14,7 @@ Compares `Artifacts/OriginalFiles/` with `Artifacts/UpdatedFiles/` and generates
 - `log_file_path`
 
 ## Process
-1. **Log start** (see agent-logging.mdc)
+1. **Log start** (see logging.mdc)
 2. List files in `Artifacts/UpdatedFiles/`
 3. Compare each with its original in `Artifacts/OriginalFiles/`
 4. Skip unchanged files
@@ -25,7 +25,7 @@ Compares `Artifacts/OriginalFiles/` with `Artifacts/UpdatedFiles/` and generates
    - **Changes:** Before/after comparison (lines added/removed, functions modified, code blocks)
    - **Summary:** Concise summary
 6. Write to `Docs/Updates_documentation.md`
-7. **Log end** (see agent-logging.mdc)
+7. **Log end** (see logging.mdc)
 
 ## Constraints
 - Never modify `Artifacts/` directories

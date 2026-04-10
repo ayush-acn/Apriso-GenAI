@@ -14,7 +14,7 @@ Generates code per user requirements. Creates/updates files in `Artifacts/Update
 - `log_file_path`
 
 ## Process
-1. **Log start** (see agent-logging.mdc rule for format)
+1. **Log start** (see logging.mdc rule for format)
 2. Read `Artifacts/OriginalFiles/` for context
 3. Read `FileNames.py` for naming conventions
 4. Generate/update code to meet requirements

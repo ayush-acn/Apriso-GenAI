@@ -1,67 +1,71 @@
 <?xml version="1.0" encoding="utf-8"?><ArrayOfPropertyBagItem xmlns:xsd="http://www.w3.org/2001/XMLSchema" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"><PropertyBagItem Key="HtmlScreen"><Value xsi:type="xsd:string">&lt;?xml version="1.0" encoding="utf-8"?&gt;&lt;HtmlScreen xmlns:xsd="http://www.w3.org/2001/XMLSchema" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"&gt;&lt;HtmlCode&gt;&amp;lt;div class="form-container"&amp;gt;
-  &amp;lt;div class="form-row"&amp;gt;
-	&amp;lt;div class="field-group"&amp;gt;
-      &amp;lt;label&amp;gt;WipOrderNo:&amp;lt;/label&amp;gt;
-      &amp;lt;input type="text" class="OwiporderNo" id="wipOrderNo" value="{OutwipOrderNo}" placeholder="Enter Wip Order No" /&amp;gt;
-    &amp;lt;/div&amp;gt;
+&amp;lt;div class="form-row"&amp;gt;
+ 
     &amp;lt;div class="field-group"&amp;gt;
-      &amp;lt;label&amp;gt;WipOrderType:&amp;lt;/label&amp;gt;
-      &amp;lt;input type="text" class="OwipOrderType" id="wipOrderTypeInput" value="{OutWipOrderType}" list="wipOrderTypeList" placeholder="Select Wip Order Type" /&amp;gt;
-      &amp;lt;datalist id="wipOrderTypeList"&amp;gt;&amp;lt;/datalist&amp;gt;
-    &amp;lt;/div&amp;gt;
+&amp;lt;label&amp;gt;WipOrderType:&amp;lt;/label&amp;gt;
+&amp;lt;input type="text" class="OwipOrderType" id="wipOrderTypeInput" list="wipOrderTypeList" placeholder="Select Wip Order Type"&amp;gt;
+&amp;lt;datalist id="wipOrderTypeList"&amp;gt;&amp;lt;/datalist&amp;gt;
+&amp;lt;/div&amp;gt;
+ 
     &amp;lt;div class="field-group"&amp;gt;
-      &amp;lt;label&amp;gt;ProductNo:&amp;lt;/label&amp;gt;
-      &amp;lt;input type="text" class="OProductNo" id="productNoInput" value="{OutProductNo}" list="productNoList" placeholder="Select Product No" /&amp;gt;
-      &amp;lt;datalist id="productNoList"&amp;gt;&amp;lt;/datalist&amp;gt;
-    &amp;lt;/div&amp;gt;
+&amp;lt;label&amp;gt;ProductNo:&amp;lt;/label&amp;gt;
+&amp;lt;input type="text" class="OProductNo" id="productNoInput" list="productNoList" placeholder="Select Product No"&amp;gt;
+&amp;lt;datalist id="productNoList"&amp;gt;&amp;lt;/datalist&amp;gt;
+&amp;lt;/div&amp;gt;
+ 
+    &amp;lt;div class="field-group"&amp;gt;
+&amp;lt;label&amp;gt;WipOrderNo:&amp;lt;/label&amp;gt;
+&amp;lt;input type="text" class="OwiporderNo" id="wipOrderNo" placeholder="Enter Wip Order No"&amp;gt;
+&amp;lt;/div&amp;gt;
+ 
+ 
   &amp;lt;/div&amp;gt;
 &amp;lt;/div&amp;gt;
-
+ 
 &amp;lt;script&amp;gt;
 var formData = {
     WipOrderNo: '',
     ProductNo: '',
     WipOrderType: '',
 };
-
-
+ 
+ 
 (function () {
     ($Context.inputs.WipOrderTypeDesc || []).forEach(function (value) {
         $("#wipOrderTypeList").append(
             $("&amp;lt;option&amp;gt;").val(value).text(value)
         );
     });
-
+ 
     ($Context.inputs.ProductNo || []).forEach(function (value) {
         $("#productNoList").append(
             $("&amp;lt;option&amp;gt;").val(value).text(value)
         );
     });
 })();
-
-
-$(document).on("change", ".OwiporderNo, .OProductNo, .OwipOrderType", function () {
-
+ 
+ 
+$(document).on("change", ".OwiporderNo, .OProductNo, .OwipOrderType, .OScheduledStartDate", function () {
+ 
     var value = $(this).val();
-
+ 
     if ($(this).hasClass("OwiporderNo")) {
         formData.WipOrderNo = value;
     }
-
+ 
     if ($(this).hasClass("OProductNo")) {
         formData.ProductNo = value;
     }
-
+ 
     if ($(this).hasClass("OwipOrderType")) {
         formData.WipOrderType = value;
     }
-
-
+ 
     console.log("Current Form Data:", formData);
-
-
+ 
+ 
     if (formData.WipOrderNo || formData.ProductNo || formData.WipOrderType) {
-
+ 
         if ($Context &amp;amp;&amp;amp; $Context.outputs) {
             $Context.outputs.OutwipOrderNo = formData.WipOrderNo;
             $Context.outputs.OutProductNo = formData.ProductNo;
@@ -72,7 +76,7 @@ $(document).on("change", ".OwiporderNo, .OProductNo, .OwipOrderType", function (
     }
 });
 &amp;lt;/script&amp;gt;
-
+ 
 &amp;lt;div data-flx-subop="Call_PortalGenerateForm"&amp;gt;&amp;lt;/div&amp;gt;
 &amp;lt;div data-flx-bc="Grid"&amp;gt;&amp;lt;/div&amp;gt;&lt;/HtmlCode&gt;&lt;HideOkButton&gt;false&lt;/HideOkButton&gt;&lt;HideWiButton&gt;false&lt;/HideWiButton&gt;&lt;JavaScriptCode /&gt;&lt;StylesCode&gt;.form-container {
   background: #fff;
@@ -123,4 +127,4 @@ input:focus, select:focus {
   border-color: #007bff;
   outline: none;
   box-shadow: 0 0 4px rgba(0,123,255,0.3);
-}&lt;/StylesCode&gt;&lt;HtmlScreenInputs&gt;&lt;ScreenInputProperties&gt;&lt;Name&gt;WipOrderTypeDesc&lt;/Name&gt;&lt;ElementState&gt;None&lt;/ElementState&gt;&lt;DefaultValueEditedInUi&gt;true&lt;/DefaultValueEditedInUi&gt;&lt;TestValueEditedInUi&gt;true&lt;/TestValueEditedInUi&gt;&lt;TestValue xsi:type="ArrayOfString" /&gt;&lt;DefaultValue xsi:type="ArrayOfString" /&gt;&lt;Plurality&gt;List&lt;/Plurality&gt;&lt;Type&gt;Char&lt;/Type&gt;&lt;/ScreenInputProperties&gt;&lt;ScreenInputProperties&gt;&lt;Name&gt;ProductNo&lt;/Name&gt;&lt;ElementState&gt;None&lt;/ElementState&gt;&lt;DefaultValueEditedInUi&gt;true&lt;/DefaultValueEditedInUi&gt;&lt;TestValueEditedInUi&gt;true&lt;/TestValueEditedInUi&gt;&lt;TestValue xsi:type="ArrayOfString" /&gt;&lt;DefaultValue xsi:type="ArrayOfString" /&gt;&lt;Plurality&gt;List&lt;/Plurality&gt;&lt;Type&gt;Char&lt;/Type&gt;&lt;/ScreenInputProperties&gt;&lt;ScreenInputProperties&gt;&lt;Name&gt;OutwipOrderNo&lt;/Name&gt;&lt;ElementState&gt;PreventRemove&lt;/ElementState&gt;&lt;DefaultValueEditedInUi&gt;false&lt;/DefaultValueEditedInUi&gt;&lt;TestValueEditedInUi&gt;false&lt;/TestValueEditedInUi&gt;&lt;Plurality&gt;Scalar&lt;/Plurality&gt;&lt;Type&gt;Char&lt;/Type&gt;&lt;/ScreenInputProperties&gt;&lt;ScreenInputProperties&gt;&lt;Name&gt;OutProductNo&lt;/Name&gt;&lt;ElementState&gt;PreventRemove&lt;/ElementState&gt;&lt;DefaultValueEditedInUi&gt;false&lt;/DefaultValueEditedInUi&gt;&lt;TestValueEditedInUi&gt;false&lt;/TestValueEditedInUi&gt;&lt;Plurality&gt;Scalar&lt;/Plurality&gt;&lt;Type&gt;Char&lt;/Type&gt;&lt;/ScreenInputProperties&gt;&lt;ScreenInputProperties&gt;&lt;Name&gt;OutWipOrderType&lt;/Name&gt;&lt;ElementState&gt;PreventRemove&lt;/ElementState&gt;&lt;DefaultValueEditedInUi&gt;false&lt;/DefaultValueEditedInUi&gt;&lt;TestValueEditedInUi&gt;false&lt;/TestValueEditedInUi&gt;&lt;Plurality&gt;Scalar&lt;/Plurality&gt;&lt;Type&gt;Char&lt;/Type&gt;&lt;/ScreenInputProperties&gt;&lt;/HtmlScreenInputs&gt;&lt;HtmlScreenOutputs&gt;&lt;ScreenOutputProperties&gt;&lt;Name&gt;OutwipOrderNo&lt;/Name&gt;&lt;ElementState&gt;None&lt;/ElementState&gt;&lt;AutoSubmitEdited&gt;true&lt;/AutoSubmitEdited&gt;&lt;AutoSubmit&gt;false&lt;/AutoSubmit&gt;&lt;Plurality&gt;Scalar&lt;/Plurality&gt;&lt;Type&gt;Char&lt;/Type&gt;&lt;/ScreenOutputProperties&gt;&lt;ScreenOutputProperties&gt;&lt;Name&gt;Action&lt;/Name&gt;&lt;ElementState&gt;None&lt;/ElementState&gt;&lt;AutoSubmitEdited&gt;true&lt;/AutoSubmitEdited&gt;&lt;AutoSubmit&gt;false&lt;/AutoSubmit&gt;&lt;Plurality&gt;Scalar&lt;/Plurality&gt;&lt;Type&gt;Char&lt;/Type&gt;&lt;/ScreenOutputProperties&gt;&lt;ScreenOutputProperties&gt;&lt;Name&gt;OutProductNo&lt;/Name&gt;&lt;ElementState&gt;None&lt;/ElementState&gt;&lt;AutoSubmitEdited&gt;true&lt;/AutoSubmitEdited&gt;&lt;AutoSubmit&gt;false&lt;/AutoSubmit&gt;&lt;Plurality&gt;Scalar&lt;/Plurality&gt;&lt;Type&gt;Char&lt;/Type&gt;&lt;/ScreenOutputProperties&gt;&lt;ScreenOutputProperties&gt;&lt;Name&gt;OutWipOrderType&lt;/Name&gt;&lt;ElementState&gt;None&lt;/ElementState&gt;&lt;AutoSubmitEdited&gt;true&lt;/AutoSubmitEdited&gt;&lt;AutoSubmit&gt;false&lt;/AutoSubmit&gt;&lt;Plurality&gt;Scalar&lt;/Plurality&gt;&lt;Type&gt;Char&lt;/Type&gt;&lt;/ScreenOutputProperties&gt;&lt;/HtmlScreenOutputs&gt;&lt;AutoParsing&gt;true&lt;/AutoParsing&gt;&lt;Theme&gt;Default&lt;/Theme&gt;&lt;IncludeAssets&gt;true&lt;/IncludeAssets&gt;&lt;/HtmlScreen&gt;</Value></PropertyBagItem><PropertyBagItem Key="ScriptFUID" /><PropertyBagItem Key="PreviewCode" /></ArrayOfPropertyBagItem>
+}&lt;/StylesCode&gt;&lt;HtmlScreenInputs&gt;&lt;ScreenInputProperties&gt;&lt;Name&gt;WipOrderTypeDesc&lt;/Name&gt;&lt;ElementState&gt;None&lt;/ElementState&gt;&lt;DefaultValueEditedInUi&gt;true&lt;/DefaultValueEditedInUi&gt;&lt;TestValueEditedInUi&gt;true&lt;/TestValueEditedInUi&gt;&lt;TestValue xsi:type="ArrayOfString" /&gt;&lt;DefaultValue xsi:type="ArrayOfString" /&gt;&lt;Plurality&gt;List&lt;/Plurality&gt;&lt;Type&gt;Char&lt;/Type&gt;&lt;/ScreenInputProperties&gt;&lt;ScreenInputProperties&gt;&lt;Name&gt;ProductNo&lt;/Name&gt;&lt;ElementState&gt;None&lt;/ElementState&gt;&lt;DefaultValueEditedInUi&gt;true&lt;/DefaultValueEditedInUi&gt;&lt;TestValueEditedInUi&gt;true&lt;/TestValueEditedInUi&gt;&lt;TestValue xsi:type="ArrayOfString" /&gt;&lt;DefaultValue xsi:type="ArrayOfString" /&gt;&lt;Plurality&gt;List&lt;/Plurality&gt;&lt;Type&gt;Char&lt;/Type&gt;&lt;/ScreenInputProperties&gt;&lt;ScreenInputProperties&gt;&lt;Name&gt;OutwipOrderNo&lt;/Name&gt;&lt;ElementState&gt;None&lt;/ElementState&gt;&lt;DefaultValueEditedInUi&gt;true&lt;/DefaultValueEditedInUi&gt;&lt;TestValueEditedInUi&gt;true&lt;/TestValueEditedInUi&gt;&lt;Plurality&gt;Scalar&lt;/Plurality&gt;&lt;Type&gt;Char&lt;/Type&gt;&lt;/ScreenInputProperties&gt;&lt;ScreenInputProperties&gt;&lt;Name&gt;OutProductNo&lt;/Name&gt;&lt;ElementState&gt;None&lt;/ElementState&gt;&lt;DefaultValueEditedInUi&gt;true&lt;/DefaultValueEditedInUi&gt;&lt;TestValueEditedInUi&gt;true&lt;/TestValueEditedInUi&gt;&lt;Plurality&gt;Scalar&lt;/Plurality&gt;&lt;Type&gt;Char&lt;/Type&gt;&lt;/ScreenInputProperties&gt;&lt;ScreenInputProperties&gt;&lt;Name&gt;OutWipOrderType&lt;/Name&gt;&lt;ElementState&gt;None&lt;/ElementState&gt;&lt;DefaultValueEditedInUi&gt;true&lt;/DefaultValueEditedInUi&gt;&lt;TestValueEditedInUi&gt;true&lt;/TestValueEditedInUi&gt;&lt;Plurality&gt;Scalar&lt;/Plurality&gt;&lt;Type&gt;Char&lt;/Type&gt;&lt;/ScreenInputProperties&gt;&lt;/HtmlScreenInputs&gt;&lt;HtmlScreenOutputs&gt;&lt;ScreenOutputProperties&gt;&lt;Name&gt;OutwipOrderNo&lt;/Name&gt;&lt;ElementState&gt;None&lt;/ElementState&gt;&lt;AutoSubmitEdited&gt;true&lt;/AutoSubmitEdited&gt;&lt;AutoSubmit&gt;false&lt;/AutoSubmit&gt;&lt;Plurality&gt;Scalar&lt;/Plurality&gt;&lt;Type&gt;Char&lt;/Type&gt;&lt;/ScreenOutputProperties&gt;&lt;ScreenOutputProperties&gt;&lt;Name&gt;Action&lt;/Name&gt;&lt;ElementState&gt;None&lt;/ElementState&gt;&lt;AutoSubmitEdited&gt;true&lt;/AutoSubmitEdited&gt;&lt;AutoSubmit&gt;false&lt;/AutoSubmit&gt;&lt;Plurality&gt;Scalar&lt;/Plurality&gt;&lt;Type&gt;Char&lt;/Type&gt;&lt;/ScreenOutputProperties&gt;&lt;ScreenOutputProperties&gt;&lt;Name&gt;OutProductNo&lt;/Name&gt;&lt;ElementState&gt;None&lt;/ElementState&gt;&lt;AutoSubmitEdited&gt;true&lt;/AutoSubmitEdited&gt;&lt;AutoSubmit&gt;false&lt;/AutoSubmit&gt;&lt;Plurality&gt;Scalar&lt;/Plurality&gt;&lt;Type&gt;Char&lt;/Type&gt;&lt;/ScreenOutputProperties&gt;&lt;ScreenOutputProperties&gt;&lt;Name&gt;OutWipOrderType&lt;/Name&gt;&lt;ElementState&gt;None&lt;/ElementState&gt;&lt;AutoSubmitEdited&gt;true&lt;/AutoSubmitEdited&gt;&lt;AutoSubmit&gt;false&lt;/AutoSubmit&gt;&lt;Plurality&gt;Scalar&lt;/Plurality&gt;&lt;Type&gt;Char&lt;/Type&gt;&lt;/ScreenOutputProperties&gt;&lt;/HtmlScreenOutputs&gt;&lt;AutoParsing&gt;true&lt;/AutoParsing&gt;&lt;Theme&gt;Default&lt;/Theme&gt;&lt;IncludeAssets&gt;true&lt;/IncludeAssets&gt;&lt;/HtmlScreen&gt;</Value></PropertyBagItem><PropertyBagItem Key="ScriptFUID" /><PropertyBagItem Key="PreviewCode" /></ArrayOfPropertyBagItem>

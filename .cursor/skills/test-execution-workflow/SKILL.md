@@ -36,10 +36,11 @@ Set-Location "Artifacts/UnitTestCases"; npm install
 Set-Location "Artifacts/UnitTestCases"; npm test 2>&1
 ```
 
-**Run with coverage:**
+**Run with coverage (MANDATORY):**
 ```powershell
 Set-Location "Artifacts/UnitTestCases"; npm run coverage 2>&1
 ```
+**Coverage generation is REQUIRED. If it fails, log the error but attempt to generate other reports.**
 
 ### Parsing Test Output
 
@@ -180,9 +181,10 @@ If `npm test` cannot run (infrastructure error):
 
 If `npm run coverage` fails:
 - Note in `errors[]` array
-- Set `coverage_percentage: null`
-- Continue with test result reporting
-- DO NOT block report generation
+- Set `coverage_percentage: null` in test_results.json
+- Continue with test result reporting (don't block other reports)
+- **Still attempt to generate Coverage/index.html** (even if partial)
+- Include coverage error in final output
 
 ## Output Validation Checklist
 
@@ -194,6 +196,7 @@ Before returning results, verify:
 - [ ] `test_results.json` file exists at specified path
 - [ ] Master HTML report exists and contains all spec files
 - [ ] Per-file HTML reports exist for each spec file
+- [ ] Coverage report exists at `Coverage/index.html`
 - [ ] All counts derived from real `npm test` output
 - [ ] No fabricated or assumed values
 

@@ -25,16 +25,17 @@ Uses `test-execution-workflow` skill for execution and report generation.
 
 Follow `test-execution-workflow` skill. Summary:
 
-1. **Log start** (see agent-logging.mdc)
+1. **Log start** (see logging.mdc)
 2. **Verify prerequisites** (package.json, jasmine.json, node_modules)
 3. **Execute tests:** `cd Artifacts/UnitTestCases && npm test 2>&1`
 4. **Parse output** for total/passed/failed counts
-5. **Run coverage:** `npm run coverage 2>&1` (optional)
+5. **Run coverage (MANDATORY):** `npm run coverage 2>&1`
 6. **Generate reports:**
    - `test_results.json` with real counts
    - `main_report.html` (master HTML)
    - Per-file HTML in `reports/files/`
-7. **Log end** (see agent-logging.mdc)
+   - Coverage HTML in `Coverage/index.html`
+7. **Log end** (see logging.mdc)
 
 ## Constraints
 - Never fabricate data
@@ -52,6 +53,7 @@ Follow `test-execution-workflow` skill. Summary:
   "failed_test_cases": [{"test_case": "...", "error": "..."}],
   "html_report": "Artifacts/UnitTestCases/reports/main_report.html",
   "per_file_reports": [],
+  "coverage_report": "Artifacts/UnitTestCases/Coverage/index.html",
   "result_json_path": "Artifacts/UnitTestCases/reports/test_results.json",
   "execution_status": "success|failed",
   "errors": []

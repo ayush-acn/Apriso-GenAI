@@ -15,12 +15,21 @@ def fetchXML(json_data):
 
 def runCursorAgent(prompt):
     print("Generating Code...")
+    prompt_updated = f'''
+    User Prompt:
+    {prompt}
     
+    STRICT GUIDELINES:
+    Along with this I need the test cases, followed by the documentation for the code that has been generated. 
+    Do not forget to save the test cases and the documentation in the respective files as mentioned in the instructions. 
+    Use the Agent to generate the test cases and the documentation as mentiond in the pipeline.
+    '''
+    # print(prompt_updated)
     result = subprocess.run(
-        # ['cmd', '/c', 'cursor-agent', '-f', '-p', prompt,'--model', MODEL_NAME],
-        ['cmd', '/c', 'cursor-agent', '-f', '-p', f'/orchestrator {prompt}','--model', MODEL_NAME],
+        ['cmd', '/c', 'cursor-agent', '-f', '-p', f'/orchestrator {prompt_updated}'],
         capture_output = True,
-        text = True
+        text = True,
+        encoding = 'utf-8'
     )
 
     if result.returncode == 0:
@@ -98,10 +107,15 @@ def execute(json_data):
 
     update_tables(conn, json_data, updated_code)
 
-    test_result = read_json('test_result.json', r'Artifacts\UnitTestCases\reports')
-    print(test_result.get('test_cases_failed'))
+    try:
+        test_result = read_json('test_results.json', r'Artifacts\UnitTestCases\reports')
+        print(f"Test cases failed: {test_result.get('test_cases_failed')}")
+    except FileNotFoundError:
+        test_result = None
+        print("Warning: test_results.json not found — UnitTestCaseGenerator may not have completed.")
 
     return {
         "changes": changes,
+        "test_result": test_result,
         "status": 200
     }

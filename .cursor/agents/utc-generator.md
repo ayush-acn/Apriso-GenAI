@@ -2,16 +2,16 @@
 background: true
 name: UnitTestCaseGenerator
 model: claude-4.5-sonnet
-description: Generates unit tests for updated files (max 8 tests per file), invokes xml-js-converter if needed, then invokes test-executor.
+description: Generates unit tests for updated files, invokes xml-js-converter if needed, then invokes test-executor.
 ---
 
 # Unit Test Case Generator
 
 > **CRITICAL: Complete all 9 steps. Only exit after Step 9 (log end).**
 
-Generates Jasmine specs for files in `Artifacts/UpdatedFiles/`. Max 8 tests per file. Focus on edge cases and new/modified functions only.
+Generates Jasmine specs for files in `Artifacts/UpdatedFiles/`. Max 20 tests per file. Focus on edge cases and new/modified functions only.
 
-## Test Prioritization (Max 8 per file)
+## Test Prioritization (Max 20 per file)
 1. Happy-path / core functionality
 2. Edge cases (null, undefined, boundaries, empty)
 3. Branch coverage (all if/else/switch paths)
@@ -34,7 +34,7 @@ Generates Jasmine specs for files in `Artifacts/UpdatedFiles/`. Max 8 tests per 
 ## Process
 
 ### Step 1: Log Start
-See agent-logging.mdc rule for format.
+See logging.mdc rule for format.
 
 ### Step 2: Analyze Files
 - Read files from `Artifacts/UpdatedFiles/`
@@ -76,7 +76,7 @@ For each `.xml` file, invoke `xml-js-converter` subagent:
 Write `Artifacts/UnitTestCases/spec/<basename>.spec.js` for each file:
 - Use `describe`/`it` blocks
 - Mock `sessionStorage`, `$Context`, globals
-- Max 8 `it()` blocks per file
+- Max 20 `it()` blocks per file
 - Cover edge cases, branches
 
 ### Step 8: Invoke test-executor
@@ -89,9 +89,10 @@ test_root: Artifacts/UnitTestCases/
 log_file_path: <path>
 
 MUST use test-execution-workflow skill.
-MUST generate: test_results.json, main_report.html, per-file HTML reports.
+MUST generate: test_results.json, main_report.html, per-file HTML reports, coverage report (Coverage/index.html).
+MUST run npm run coverage command.
 ```
-Wait for results. Verify all reports generated.
+Wait for results. Verify all reports generated including coverage.
 
 ### Step 9: Log End
-See agent-logging.mdc rule.
+See logging.mdc rule.
