@@ -9,6 +9,19 @@ alwaysApply: true
 
 All agents write **start** and **end** rows to **one shared file** created by the orchestrator: `logs/<YYYY-MM-DD_HHmmss>.log`.
 
+## Log file naming (orchestrator only)
+
+- **Pattern:** `logs/<YYYY-MM-DD_HHmmss>.log`  
+  - Date: `YYYY-MM-DD` (zero-padded month and day).  
+  - Time in filename: `HHmmss` only (no colons), 24-hour, six digits.  
+- **Never** hardcode an example filename (e.g. `2026-04-07_103045.log`). **Always** build the path at creation time.
+- **PowerShell (Step 0):**
+
+```powershell
+New-Item -ItemType Directory -Force -Path "logs"
+$logPath = Join-Path "logs" ("$(Get-Date -Format 'yyyy-MM-dd_HHmmss').log")
+```
+
 ## Order of operations (strict)
 
 1. **First thing:** append the **Agent Started** row using the **exact current** date and time at that moment — then begin reasoning, planning, and execution. Nothing (no thinking, no tools, no output) before the start log.
@@ -17,8 +30,8 @@ All agents write **start** and **end** rows to **one shared file** created by th
 ## Orchestrator
 
 1. Create `logs/` if missing.  
-2. Create the log file: **header** + orchestrator **Agent Started** (real time now) — this is the orchestrator’s first substantive action.  
-3. Pass `log_file_path` to every subagent.
+2. Set `$logPath` with `Join-Path` + `Get-Date -Format 'yyyy-MM-dd_HHmmss'` (see above). Create the log file: **header** + orchestrator **Agent Started** (real time now) — this is the orchestrator’s first substantive action.  
+3. Pass `$logPath` (as `log_file_path`) to every subagent.
 
 ## Subagents
 
@@ -30,6 +43,8 @@ All agents write **start** and **end** rows to **one shared file** created by th
 ## Rules
 
 - **Timestamps:** Use the clock at append time — do not backdate, estimate, or reuse an earlier time for start/end.  
+- **Time column:** Use **millisecond** precision so parallel agents are distinguishable: `HH:mm:ss.fff` (not `HH:mm:ss` alone).  
+- **Ordering:** If two rows share the same time, **line order in the file** is the append order (authoritative).  
 - **Append only** — never overwrite the file.  
 - **Model Used:** log the resolved model name; if the agent uses `"inherit"`, log the parent’s model, not the word `inherit`.
 
@@ -39,7 +54,7 @@ Pipe-delimited, one row per line (markdown table style):
 
 | Date | Time | Log Type | Agent Name | Model Used | Called By |
 |------|------|----------|------------|------------|-----------|
-| <Current Date> | <Current Time> | Agent Started | <agent> | <model used by the agent> | <caller> |
+| <Current Date> | <Current Time with ms> | Agent Started | <agent> | <model used by the agent> | <caller> |
 
 **Log types:** `Agent Started` | `Agent Ended`  
 **Agents:** orchestrator, code-generator, UnitTestCaseGenerator, DocumentationGenerator, xml-js-converter, test-executor.  

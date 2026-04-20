@@ -22,7 +22,7 @@ Before running tests, verify these exist:
 | `Artifacts/UnitTestCases/spec/support/jasmine.json` | Jasmine config | Create default config |
 | `Artifacts/UnitTestCases/node_modules/` | Dependencies | Run `npm install` |
 
-**Setup command (if needed):**
+**Setup command (if needed):** <br>
 ```powershell
 Set-Location "Artifacts/UnitTestCases"; npm install
 ```

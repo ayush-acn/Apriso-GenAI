@@ -36,6 +36,7 @@ class DBConnection:
             print(e)
             return None
 
+
 class QueryExecutor(DBConnection):
     def __init__(self, connection_string):
         super().__init__(connection_string)
@@ -146,7 +147,6 @@ class QueryExecutor(DBConnection):
             return False
 
     def updateXMLToCustomTable(self, xml_code, custom_table_id):
-
         try:
             query = f'''
                 UPDATE AT_Apriso_GENAI_Operation_Datset SET 
